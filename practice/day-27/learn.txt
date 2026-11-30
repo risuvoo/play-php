@@ -1,0 +1,170 @@
+### Controller Methods
+
+এটি নিচের routes তৈরি করে:
+| HTTP       | URI                | Controller Method |
+|------------|--------------------|-------------------|
+| GET        | /tasks             | index             |
+| GET        | /tasks/create      | create            |
+| POST       | /tasks             | store             |
+| GET        | /tasks/{task}      | show              |
+| GET        | /tasks/{task}/edit | edit              |
+| PUT/PATCH  | /tasks/{task}      | update            |
+| DELETE     | /tasks/{task}      | destroy           |
+
+class TaskController extends Controller
+{
+    public function index()
+    {
+        return 'All Tasks';
+    }
+
+    public function create()
+    {
+        return 'Create Task Form';
+    }
+
+    public function store()
+    {
+        return 'Store Task';
+    }
+
+    public function show($id)
+    {
+        return "Task ID: {$id}";
+    }
+
+    public function edit($id)
+    {
+        return "Edit Task: {$id}";
+    }
+
+    public function update($id)
+    {
+        return "Update Task: {$id}";
+    }
+
+    public function destroy($id)
+    {
+        return "Delete Task: {$id}";
+    }
+}
+
+### Common Request methods:
+$request->all()             -> All input data
+$request->filled('title')   -> Field filled কিনা
+$request->has('title')      -> Field exists কিনা
+$request->input('title')    -> Input value
+$request->method()          -> HTTP method
+$request->only(['title'])   -> Selected fields
+$request->path()            -> Request path
+$request->query('search')   -> Query parameter
+
+### Controller থেকে View Return
+Controller থেকে Blade view return করা যায়।
+
+*** View:
+<h1>Task Management System</h1>
+<p>Welcome to the task dashboard.</p>
+
+*** Controller:
+public function index()
+{
+    return view('tasks.index');
+}
+
+*** Route:
+Route::get('/tasks', [TaskController::class, 'index']);
+
+*** Browser:
+http://127.0.0.1:8000/tasks
+Laravel resources/views/tasks/index.blade.php খুঁজে render করবে।
+
+### View-তে data পাঠানো
+
+*** Controller:
+public function index()
+{
+    $tasks = [
+        'Learn Laravel',
+        'Build REST API',
+        'Practice PHP'
+    ];
+
+    return view('tasks.index', compact('tasks'));
+}
+
+*** Blade:
+<h1>Task List</h1>
+
+@foreach ($tasks as $task)
+    <p>{{ $task }}</p>
+@endforeach
+
+*** compact('tasks') একটি associative array তৈরি করে:
+[
+    'tasks' => $tasks
+]
+
+### Request Object
+use Illuminate\Http\Request;
+
+class TaskController extends Controller
+{
+    public function store(Request $request)
+    {
+        $title = $request->input('title');
+
+        return $title;
+    }
+}
+
+ধরো frontend থেকে POST request এসেছে:
+{
+    "title": "Learn Laravel"
+}
+
+$request->input('title');
+
+### Route Parameter vs Request Input
+এই দুটি concept আলাদা রাখা জরুরি।
+
+*** Route parameter:
+Route::get('/tasks/{id}', [TaskController::class, 'show']);
+
+*** Controller:
+public function show($id)
+{
+    return $id;
+}
+
+*** URL:
+/tasks/10 (এখানে $id এসেছে URL path থেকে)
+
+*** Request input:
+public function store(Request $request)
+{
+    $title = $request->input('title');
+
+    return $title;
+}
+এখানে $title এসেছে request body থেকে।
+
+
+### Controller থেকে Redirect
+public function store()
+{
+    // Task save logic
+
+    return redirect()->route('tasks.index');
+}
+
+*** Success message সহ:
+return redirect()
+    ->route('tasks.index')
+    ->with('success', 'Task created successfully!');
+
+*** Blade:
+@if (session('success'))
+    <p>{{ session('success') }}</p>
+@endif
+এটি Laravel-এর session flash data ব্যবহার করে।
